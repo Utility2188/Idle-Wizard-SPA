@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mana paths · Archon</title>
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="runs.css">
+</head>
+<body>
+<header>
+  <svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="m24 1 19 33H5zM24 47 5 14h38z"/><path class="star" d="m24 10 3 11 8 3-8 3-3 11-3-11-8-3 8-3z"/></svg>
+  <h1>Mana paths</h1>
+  <button type="button" id="template" value="archon_tempest" aria-haspopup="dialog" aria-controls="class-picker">Tempest Archon</button>
+  <a href="index.html">Guide</a>
+  <fieldset class="workspace-views" aria-label="Workspace view">
+    <button type="button" id="show-graph" aria-pressed="true" aria-controls="graph-view">Graph</button>
+    <button type="button" id="configure" aria-pressed="false" aria-controls="configurations" disabled>Configurations</button>
+    <button type="button" id="compare-runs" aria-haspopup="dialog">Compare runs</button>
+  </fieldset>
+</header>
+<main>
+<section id="graph-view" aria-label="Graph">
+  <section id="compare-bar" aria-label="Configuration comparison" hidden>
+    <fieldset class="toggle" aria-label="Displayed world">
+      <button id="view-current" type="button" aria-pressed="true">Current</button>
+      <button id="view-preview" type="button" aria-pressed="false">Preview</button>
+      <button id="view-difference" type="button" aria-pressed="false">Difference</button>
+    </fieldset>
+    <div id="change-summary"><span id="draft-name"></span><span>Total Mana <b id="draft-mana"></b></span><span>Shard capacity <b id="draft-capacity"></b></span></div>
+    <div class="actions">
+      <button id="discard" type="button">Discard</button>
+      <button id="accept" class="primary" type="button">Use preview</button>
+    </div>
+  </section>
+  <nav aria-label="Graph view">
+    <div class="toggle">
+      <button type="button" id="direct" aria-pressed="true">Mana inputs</button>
+      <button type="button" id="credit" aria-pressed="false">Incantation credit</button>
+      <button type="button" id="pet" aria-pressed="false">Pet effects</button>
+      <button type="button" id="explore" aria-pressed="false">Explore</button>
+    </div>
+    <div class="controls">
+      <select id="graph-scope" aria-label="Graph phases" title="Show inputs to the configured Mana award and shard capacity, or inspect all phases" disabled>
+        <option value="objectives">Mana &amp; capacity</option>
+        <option value="all">All phases</option>
+      </select>
+      <button type="button" id="compact" aria-pressed="false">Icons only</button>
+      <div class="toggle">
+        <button type="button" id="minus" aria-label="Zoom out">−</button>
+        <output id="scale" aria-label="Zoom">100%</output>
+        <button type="button" id="plus" aria-label="Zoom in">+</button>
+        <button type="button" id="fit">Fit</button>
+      </div>
+    </div>
+  </nav>
+  <div id="browse" hidden>
+    <button type="button" id="previous">Back</button>
+    <input type="search" id="search" placeholder="Find an effect, owner or phase" aria-label="Search graph">
+    <select id="jump" aria-label="Focus relationship"></select>
+    <button type="button" id="trace" aria-pressed="false">Trace to Mana</button>
+    <button type="button" id="inspect">Inspect</button>
+  </div>
+  <div id="canvas">
+  <aside id="change-panel" aria-label="Changed relationships" hidden>
+    <h2 id="change-count">Changes</h2>
+    <input id="change-search" type="search" placeholder="Filter changes" aria-label="Filter changed relationships">
+    <div id="change-list"></div>
+    <p id="unavailable"></p>
+  </aside>
+  <section id="graph" aria-label="Mana graph. Drag or use arrow keys to pan. Scroll to zoom.">
+    <div id="scene"></div>
+    <p id="status" role="status">Reading the world…</p>
+  </section>
+  </div>
+  <footer><span id="legend"></span><button type="button" id="stocks" disabled>World inputs</button></footer>
+</section>
+<section id="configurations" aria-label="Configurations" hidden>
+  <fieldset class="tabs" aria-label="Configuration panels">
+    <button type="button" data-tab="spells">Spell Memetics</button><button type="button" data-tab="sources">Source Memetics</button><button type="button" data-tab="equipment">Equipment</button><button type="button" data-tab="gods">Pantheon</button><button type="button" data-tab="world">World inputs</button><button type="button" data-tab="audit">Inspect</button>
+  </fieldset>
+  <div id="config-content">
+  <section id="detail" hidden></section>
+  <section id="audit" hidden>
+    <div class="audit-heading">
+      <label for="relationships">Current world · Relationships</label>
+      <select id="audit-scope" aria-label="Inspection phases"></select>
+    </div>
+    <input id="filter" type="search" placeholder="Find a producer, effect or phase" aria-label="Filter relationships">
+    <select id="relationships"></select>
+    <div class="inspection-body"><div>
+    <div id="paired" hidden></div>
+    <div id="evidence" aria-live="polite"></div>
+    <div class="actions" id="go-to" hidden><button type="button" id="locate">Show on graph</button><button type="button" id="owner" hidden></button></div>
+    </div><div id="connections"></div></div>
+  </section>
+  <form id="equipment" hidden>
+    <div class="gear-inventory">
+    <div class="gear-heading">
+      <label for="gear-target">Phase set</label>
+      <select id="gear-target" required></select>
+      <label id="gear-goal-label" for="gear-goal" hidden>Goal</label>
+      <select id="gear-goal" aria-label="Phase goal" hidden></select>
+    </div>
+    <div id="gear-current"></div>
+    <div id="gear-guide" class="gear-add" hidden>
+      <label for="gear-level">Wiki guide · max tier</label>
+      <select id="gear-level" aria-label="Guide enchantment level">
+        <option value="25">+25</option><option value="26">+26</option><option value="27">+27</option>
+        <option value="28">+28</option><option value="29">+29</option><option value="30">+30</option>
+      </select>
+      <button type="button" id="gear-load">Load guide set</button>
+    </div>
+    <div id="gear-cap-note" hidden></div>
+    <p id="gear-limit" hidden></p>
+    <div class="gear-heading">
+      <strong>Inventory</strong>
+      <button type="button" id="gear-example">Try Void Mana example</button>
+    </div>
+    <div class="gear-row gear-columns"><span>Selected item</span><span>Tier</span><span>Enchant</span></div>
+    <div id="gear-rows"></div>
+    <fieldset id="gear-grid" aria-label="Inventory items"></fieldset>
+    <details id="gear-browser">
+      <summary id="gear-count">Browse items</summary>
+      <div class="gear-add">
+        <input id="gear-key" type="search" aria-label="Find equipment" placeholder="Name, set or item key" autocomplete="off">
+        <select id="gear-slot" aria-label="Filter by slot"><option value="">All slots</option></select>
+      </div>
+      <select size="5" id="gear-catalogue" aria-label="Item catalog"></select>
+      <div class="gear-add">
+        <span id="gear-match" role="status"></span>
+        <button type="button" id="gear-add">Add item</button>
+      </div>
+    </details>
+    <details id="gear-proficiency">
+      <summary>Slot proficiency</summary>
+      <p>Starting levels are shared by this wizard’s sets. Each ring position has its own level.</p>
+      <div id="gear-slots"></div>
+    </details>
+    </div>
+    <div class="gear-solver">
+    <h2>Compare gear</h2>
+    <p>Choose an item to edit its tier and enchantment. Preview the solver’s recommendation on the graph before saving.</p>
+    <fieldset class="gear-budget">
+      <legend>Optional material budget</legend>
+      <label for="gear-dust">Enchanting dust</label>
+      <input id="gear-dust" type="number" min="0" step="any" inputmode="decimal">
+      <label for="gear-shards">Proficiency shards</label>
+      <input id="gear-shards" type="number" min="0" step="any" inputmode="decimal">
+      <label for="gear-budget-mode">Budget mode</label>
+      <select id="gear-budget-mode"><option value="additional">Additional</option><option value="fresh">Fresh</option></select>
+      <label for="gear-enchant-cap">Paid enchant cap</label>
+      <input id="gear-enchant-cap" type="number" min="0" step="1">
+      <small id="gear-budget-note">Use Find best gear to spend shards for this phase. Shared dust allocation keeps slot levels fixed.</small>
+    </fieldset>
+    <div class="actions">
+      <button type="button" id="gear-reset">Reset inventory</button>
+      <button type="button" id="gear-solve-all" class="primary">Allocate dust across all sets</button>
+      <button type="submit" class="primary" id="gear-solve">Find best gear</button>
+    </div>
+    <p id="gear-status" role="status"></p>
+    <div id="gear-results" aria-live="polite"></div>
+    </div>
+  </form>
+  <form id="comparison" novalidate>
+  <div class="level-list">
+  <section id="spells">
+    <div class="level-heading"><h2>Preset spells</h2><span>Preview only · No Ink spent</span></div>
+    <div class="levels"></div>
+  </section>
+  <section id="sources" hidden>
+    <div class="level-heading"><h2>Assigned buildings</h2><span>Preview only · No Ingots spent</span></div>
+    <div class="levels"></div>
+  </section>
+  <section id="gods" hidden>
+    <p>Enter donor losses manually. Level 0 disables a god. Prayer XP and training time aren’t calculated.</p>
+    <div class="pantheon">
+      <div id="major-gods">
+        <div class="god-heading"><strong>Major Gods</strong><span>Current</span><span>Preview</span></div>
+      </div>
+      <div>
+        <div id="minor-gods">
+          <div class="god-heading"><strong>Minor Gods</strong><span>Current</span><span>Preview</span></div>
+        </div>
+        <div class="god-example">
+          <button type="button" id="god-example">Load example</button>
+          <small>Draft all Major Gods at 60, Peritocapia at 9 and the other Minor Gods at 0.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+  <aside class="comparison-footer" aria-label="Level comparison">
+    <div class="preview-heading"><h2>Preview</h2><button type="button" id="reset">Reset</button></div>
+    <p class="note" id="summary"></p>
+    <div class="results" aria-live="polite">
+      <div>Total Mana <output id="mana">—</output></div>
+      <div>Shard capacity <output id="capacity">—</output></div>
+      <div>Total character XP <output id="character-xp">—</output><small id="xp-totals"></small></div>
+    </div>
+    <div class="actions">
+      <button type="submit" id="compare-levels">Compare</button>
+      <button type="button" id="view-changes" hidden>View changes on graph</button>
+      <button type="button" id="apply" class="primary" disabled>Use preview</button>
+    </div>
+    <button type="button" id="rank">Compare next levels</button>
+    <div id="rankings" aria-live="polite" hidden></div>
+  </aside>
+  </form>
+  <form id="world" hidden>
+    <div class="world-values">
+    <h2>World inputs</h2>
+    <p>Both configurations use these inputs. Updating them clears the draft. Applied levels stay with each preset until you reload.</p>
+    <label>Starting level XP<input name="starting_level_xp" type="number" min="0" step="any" required></label>
+    <label>Character XP multiplier<input name="character_exp_multiplier" type="number" min="0" step="any" required></label>
+    <label>Source XP memetic power<input name="source_xp_memetic_power" type="number" min="0" step="any" placeholder="1"></label>
+    <label>Manual clicks<input name="number_of_clicks" type="number" min="0" step="any" required></label>
+    <label>Excess Hallowed Clicks<input name="excess_hallowed_clicks" type="number" min="0" step="any" required></label>
+    <label>Liquid Shadow spent<input name="spent_liquid_shadow" type="number" min="0" step="any" required></label>
+    <label>Exile duration (seconds)<input name="tg" type="number" step="any" required></label>
+    <label>Cast rate multiplier<input name="cast_rate" type="number" step="any" required></label>
+    <label>Mysteries exponent<input name="mysteries_exponent" type="number" min="0" step="any" required></label>
+    <label>Legacy level<input name="legacy_level" type="number" min="0" step="1" value="0" required></label>
+    <label>Enchanting dust collected this exile<input name="enchanting_dust" type="number" min="0" step="any" placeholder="0"></label>
+    <label>Charge multiplier<input name="charges_spent" type="number" step="any" required></label>
+    </div>
+    <div>
+    <fieldset id="startup">
+      <legend>Arcanist · Void Entity Stacking</legend>
+      <label>Opening JMS casts this realm<input name="jms_casts" type="number" min="0" step="any" placeholder="0"></label>
+      <label>Startup time (seconds)<input name="startup_time" type="number" min="0" step="any" placeholder="1 min/h"></label>
+      <div class="actions">
+        <button type="button" id="startup-guide" title="One minute per hour of exile">Guide time</button>
+        <button type="button" id="startup-skip">Skip</button>
+        <button type="button" id="startup-preview">Preview startup</button>
+      </div>
+      <div class="startup-readout" aria-live="polite">
+        <div id="startup-current"></div>
+        <div id="startup-draft" hidden></div>
+      </div>
+      <button type="button" id="startup-graph">Show current phase on graph</button>
+    </fieldset>
+    <div class="actions"><button type="submit" class="primary">Update world</button></div>
+    </div>
+  </form>
+  </div>
+  <p id="feedback" role="status"></p>
+</section>
+</main>
+<dialog id="class-picker" aria-labelledby="class-title">
+  <div class="class-bar">
+    <h2 id="class-title">Choose a class</h2>
+    <button type="button" id="class-current"></button>
+    <button type="button" id="class-close" aria-label="Close class picker">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m3 3 12 12M3 15 15 3" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+  </div>
+  <div class="class-body">
+    <div id="class-roster" role="toolbar" aria-label="Wizard classes"></div>
+    <section id="class-guides" aria-labelledby="class-name">
+      <div class="class-summary" aria-live="polite">
+        <h3 id="class-name">Class guides</h3>
+        <span id="class-count"></span>
+      </div>
+      <div id="class-options"></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="runs" aria-labelledby="runs-title">
+  <div class="heading">
+    <h2 id="runs-title">Compare runs</h2>
+    <button type="button" id="runs-close" aria-label="Close run comparison">Close</button>
+  </div>
+  <div id="runs-body"></div>
+</dialog>
+<script src="dist/bundle.js"></script>
+</body>
+</html>

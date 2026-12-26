@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPA — Archon mana guide</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>Archon mana guide</h1>
+  <p><a href="workspace.html" style="color: #86dfd0">Open the Mana workspace →</a></p>
+  <section class="panel" aria-labelledby="guide-heading">
+    <h2 id="guide-heading">Incantation efficiency’s structural credit toward mana</h2>
+    <table>
+      <thead>
+        <tr class="alloc-row">
+          <th scope="col" class="alloc-label">Spell</th>
+          <th scope="col" class="alloc-level">Credit</th>
+        </tr>
+      </thead>
+      <tbody id="guide-rows"></tbody>
+      <tfoot>
+        <tr class="alloc-row alloc-total">
+          <th scope="row" class="alloc-label">Total</th>
+          <td id="guide-total" class="alloc-level"></td>
+        </tr>
+      </tfoot>
+    </table>
+    <p id="guide-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+</main>
+<script src="dist/bundle.js"></script>
+</body>
+</html>
